@@ -34,7 +34,9 @@ public interface YaopinxinxiService extends IService<YaopinxinxiEntity> {
 
     List<Map<String, Object>> selectGroup(Map<String, Object> params,Wrapper<YaopinxinxiEntity> wrapper);
 
-
+    List<YaopinxinxiEntity> selectLowStockDrugs();
+    
+    List<Map<String, Object>> generatePurchaseSuggestions();
 
 }
 

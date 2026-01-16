@@ -65,7 +65,45 @@ public class YaopinxinxiServiceImpl extends ServiceImpl<YaopinxinxiDao, Yaopinxi
         return baseMapper.selectGroup(params, wrapper);
     }
 
+    @Override
+    public List<YaopinxinxiEntity> selectLowStockDrugs() {
+        return baseMapper.selectList(new EntityWrapper<YaopinxinxiEntity>()
+            .isNotNull("zuidikucunyuzhi")
+            .gt("zuidikucunyuzhi", 0)
+            .lt("kucun", "zuidikucunyuzhi"));
+    }
 
+    @Override
+    public List<Map<String, Object>> generatePurchaseSuggestions() {
+        List<YaopinxinxiEntity> lowStockDrugs = selectLowStockDrugs();
+        List<Map<String, Object>> suggestions = new ArrayList<>();
+        
+        for (YaopinxinxiEntity drug : lowStockDrugs) {
+            Map<String, Object> suggestion = new HashMap<>();
+            suggestion.put("id", drug.getId());
+            suggestion.put("yaopinmingcheng", drug.getYaopinmingcheng());
+            suggestion.put("guige", drug.getGuige());
+            suggestion.put("danjia", drug.getDanjia());
+            suggestion.put("currentStock", drug.getKucun());
+            suggestion.put("threshold", drug.getZuidikucunyuzhi());
+            
+            Integer threshold = drug.getZuidikucunyuzhi() != null ? drug.getZuidikucunyuzhi() : 0;
+            Integer currentStock = drug.getKucun() != null ? drug.getKucun() : 0;
+            Integer suggestedQuantity = threshold * 3 - currentStock;
+            if (suggestedQuantity <= 0) {
+                suggestedQuantity = threshold * 2;
+            }
+            suggestion.put("suggestedQuantity", suggestedQuantity);
+            
+            Double price = drug.getDanjia() != null ? drug.getDanjia() : 0.0;
+            Double estimatedCost = price * suggestedQuantity;
+            suggestion.put("estimatedCost", estimatedCost);
+            
+            suggestions.add(suggestion);
+        }
+        
+        return suggestions;
+    }
 
 
 }
