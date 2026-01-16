@@ -28,12 +28,15 @@ import com.cl.entity.ChukujiluEntity;
 import com.cl.entity.view.ChukujiluView;
 
 import com.cl.service.ChukujiluService;
+import com.cl.service.YaopinxinxiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
 import com.cl.utils.MapUtils;
 import com.cl.utils.CommonUtil;
+import com.cl.entity.YaopinxinxiEntity;
+import com.baomidou.mybatisplus.mapper.EntityWrapper;
 
 /**
  * 出库记录
@@ -47,6 +50,9 @@ import com.cl.utils.CommonUtil;
 public class ChukujiluController {
     @Autowired
     private ChukujiluService chukujiluService;
+    
+    @Autowired
+    private YaopinxinxiService yaopinxinxiService;
 
 
 
@@ -139,9 +145,25 @@ public class ChukujiluController {
      */
     @RequestMapping("/save")
     @SysLog("新增出库记录")
+    @Transactional
     public R save(@RequestBody ChukujiluEntity chukujilu, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(chukujilu);
         chukujiluService.insert(chukujilu);
+        
+        YaopinxinxiEntity drug = yaopinxinxiService.selectOne(new EntityWrapper<YaopinxinxiEntity>()
+            .eq("yaopinmingcheng", chukujilu.getYaopinmingcheng()));
+        
+        if (drug != null) {
+            Integer currentStock = drug.getKucun() != null ? drug.getKucun() : 0;
+            Integer outboundQuantity = chukujilu.getKucun() != null ? chukujilu.getKucun() : 0;
+            Integer newStock = currentStock - outboundQuantity;
+            if (newStock < 0) {
+                newStock = 0;
+            }
+            drug.setKucun(newStock);
+            yaopinxinxiService.updateById(drug);
+        }
+        
         return R.ok();
     }
     

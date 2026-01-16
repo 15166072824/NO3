@@ -30,6 +30,14 @@
                         <i class="iconfont icon-bar-chart--line"></i>
                         药品库存统计
                     </el-button>
+                    <el-button class="alert_btn" type="danger" @click="showLowStockAlert" v-if="btnAuth('yaopinxinxi','库存预警')">
+                        <i class="iconfont icon-tongzhi"></i>
+                        库存预警
+                    </el-button>
+                    <el-button class="purchase_btn" type="success" @click="showPurchaseSuggestions" v-if="btnAuth('yaopinxinxi','采购建议')">
+                        <i class="iconfont icon-tijiao"></i>
+                        采购建议
+                    </el-button>
 				</div>
 			</div>
 			<el-table
@@ -109,6 +117,17 @@
 					label="库存">
 					<template #default="scope">
 						{{scope.row.kucun}}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140"
+					:resizable='true'
+					:sortable='true'
+					align="left"
+					header-align="left"
+					prop="zuidikucunyuzhi"
+					label="最低库存阈值">
+					<template #default="scope">
+						{{scope.row.zuidikucunyuzhi}}
 					</template>
 				</el-table-column>
 				<el-table-column min-width="140"
@@ -380,7 +399,7 @@
 		})
 	}
     import '@/assets/js/echarts-theme'
-	// 统计图1
+	//统计图1
 	const echarts = inject("echarts")
 	const echartVisible = ref(false)
 	const echartClick1 = ()=>{
@@ -439,6 +458,51 @@
 			})
 		})
 	}
+	//显示低库存预警
+	const showLowStockAlert = () => {
+		context.$http({
+			url: `${tableName}/lowstock`,
+			method: 'get'
+		}).then(res=>{
+			let lowStockList = res.data.data
+			if(lowStockList.length === 0) {
+				context.$message.success('当前所有药品库存均在正常范围内')
+				return
+			}
+			let message = '以下药品库存低于阈值：\n\n'
+			lowStockList.forEach(item => {
+				message += `药品名称：${item.yaopinmingcheng}\n当前库存：${item.kucun}\n最低阈值：${item.zuidikucunyuzhi}\n\n`
+			})
+			context.$alert(message, '低库存详情', {
+				confirmButtonText: '确定',
+				type: 'warning'
+			})
+		})
+	}
+	//显示采购建议
+	const showPurchaseSuggestions = () => {
+		context.$http({
+			url: `${tableName}/purchase/suggestions`,
+			method: 'get'
+		}).then(res=>{
+			let suggestions = res.data.data
+			if(suggestions.length === 0) {
+				context.$message.success('当前所有药品库存充足，无需采购')
+				return
+			}
+			let message = '药品采购建议清单：\n\n'
+			let totalCost = 0
+			suggestions.forEach(item => {
+				message += `药品名称：${item.yaopinmingcheng}\n规格：${item.guige}\n当前库存：${item.currentStock}\n最低阈值：${item.threshold}\n建议采购数量：${item.suggestedQuantity}\n预计费用：¥${item.estimatedCost.toFixed(2)}\n\n`
+				totalCost += item.estimatedCost
+			})
+			message += `预计总费用：¥${totalCost.toFixed(2)}`
+			context.$alert(message, '采购建议详情', {
+				confirmButtonText: '确定',
+				type: 'success'
+			})
+		})
+	}
 	import rukujiluFormModel from '@/views/rukujilu/formModel'
 	const rukujiluFormModelRef = ref(null)
     const rukujiluCrossAddOrUpdateHandler = (row,type,crossOptAudit,crossOptPay,statusColumnName,tips,statusColumnValue) => {
@@ -473,15 +537,31 @@
     }
 	//初始化
 	const init = () => {
-		let urlkucun = 'yaopinxinxi/remind/kucun/1'
-		urlkucun+=`?remindend=5`
-        urlkucun+=`&remindstart=0`
 		context.$http({
-			url: urlkucun,
+			url: `${tableName}/lowstock/count`,
 			method: 'get'
 		}).then(res=>{
 			if(res.data.count>0) {
-				context?.$alert(`库存有${res.data.count}条记录达到预警`)
+				context.$alert(`库存有${res.data.count}条记录达到预警`, '库存预警提示', {
+					confirmButtonText: '查看详情',
+					callback: (action) => {
+						if (action === 'confirm') {
+							context.$http({
+								url: `${tableName}/lowstock`,
+								method: 'get'
+							}).then(res=>{
+								let lowStockList = res.data.data
+								let message = '以下药品库存低于阈值：\n\n'
+								lowStockList.forEach(item => {
+									message += `药品名称：${item.yaopinmingcheng}\n当前库存：${item.kucun}\n最低阈值：${item.zuidikucunyuzhi}\n\n`
+								})
+								context.$alert(message, '低库存详情', {
+									confirmButtonText: '确定'
+								})
+							})
+						}
+					}
+				})
 			}
 		})
 		getList()

@@ -28,12 +28,15 @@ import com.cl.entity.RukujiluEntity;
 import com.cl.entity.view.RukujiluView;
 
 import com.cl.service.RukujiluService;
+import com.cl.service.YaopinxinxiService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
 import com.cl.utils.MapUtils;
 import com.cl.utils.CommonUtil;
+import com.cl.entity.YaopinxinxiEntity;
+import com.baomidou.mybatisplus.mapper.EntityWrapper;
 
 /**
  * 入库记录
@@ -47,6 +50,9 @@ import com.cl.utils.CommonUtil;
 public class RukujiluController {
     @Autowired
     private RukujiluService rukujiluService;
+    
+    @Autowired
+    private YaopinxinxiService yaopinxinxiService;
 
 
 
@@ -139,9 +145,21 @@ public class RukujiluController {
      */
     @RequestMapping("/save")
     @SysLog("新增入库记录")
+    @Transactional
     public R save(@RequestBody RukujiluEntity rukujilu, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(rukujilu);
         rukujiluService.insert(rukujilu);
+        
+        YaopinxinxiEntity drug = yaopinxinxiService.selectOne(new EntityWrapper<YaopinxinxiEntity>()
+            .eq("yaopinmingcheng", rukujilu.getYaopinmingcheng()));
+        
+        if (drug != null) {
+            Integer currentStock = drug.getKucun() != null ? drug.getKucun() : 0;
+            Integer inboundQuantity = rukujilu.getKucun() != null ? rukujilu.getKucun() : 0;
+            drug.setKucun(currentStock + inboundQuantity);
+            yaopinxinxiService.updateById(drug);
+        }
+        
         return R.ok();
     }
     

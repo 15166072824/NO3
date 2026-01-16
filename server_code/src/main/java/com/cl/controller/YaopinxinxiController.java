@@ -381,6 +381,22 @@ public class YaopinxinxiController {
         return R.ok().put("data", count);
     }
 
+    @RequestMapping("/lowstock")
+    public R getLowStockDrugs() {
+        List<YaopinxinxiEntity> lowStockDrugs = yaopinxinxiService.selectLowStockDrugs();
+        return R.ok().put("data", lowStockDrugs).put("count", lowStockDrugs.size());
+    }
 
+    @RequestMapping("/lowstock/count")
+    public R getLowStockCount() {
+        List<YaopinxinxiEntity> lowStockDrugs = yaopinxinxiService.selectLowStockDrugs();
+        return R.ok().put("count", lowStockDrugs.size());
+    }
+
+    @RequestMapping("/purchase/suggestions")
+    public R getPurchaseSuggestions() {
+        List<Map<String, Object>> suggestions = yaopinxinxiService.generatePurchaseSuggestions();
+        return R.ok().put("data", suggestions).put("count", suggestions.size());
+    }
 
 }
