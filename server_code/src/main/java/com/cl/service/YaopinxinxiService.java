@@ -12,7 +12,7 @@ import com.cl.entity.view.YaopinxinxiView;
 
 /**
  * 药品信息
- *
+ * 
  * @author 
  * @email 
  * @date 2025-03-27 15:44:15
@@ -21,12 +21,12 @@ public interface YaopinxinxiService extends IService<YaopinxinxiEntity> {
 
     PageUtils queryPage(Map<String, Object> params);
     
-   	List<YaopinxinxiView> selectListView(Wrapper<YaopinxinxiEntity> wrapper);
-   	
-   	YaopinxinxiView selectView(@Param("ew") Wrapper<YaopinxinxiEntity> wrapper);
-   	
-   	PageUtils queryPage(Map<String, Object> params,Wrapper<YaopinxinxiEntity> wrapper);
-   	
+	List<YaopinxinxiView> selectListView(Wrapper<YaopinxinxiEntity> wrapper);
+    
+	YaopinxinxiView selectView(@Param("ew") Wrapper<YaopinxinxiEntity> wrapper);
+    
+	PageUtils queryPage(Map<String, Object> params,Wrapper<YaopinxinxiEntity> wrapper);
+    
    
     List<Map<String, Object>> selectValue(Map<String, Object> params,Wrapper<YaopinxinxiEntity> wrapper);
 
@@ -34,7 +34,19 @@ public interface YaopinxinxiService extends IService<YaopinxinxiEntity> {
 
     List<Map<String, Object>> selectGroup(Map<String, Object> params,Wrapper<YaopinxinxiEntity> wrapper);
 
-
+    /**
+     * 获取库存低于阈值的药品列表
+     */
+    List<YaopinxinxiEntity> getLowStockMedicines();
+    
+    /**
+     * 检查药品库存是否低于阈值
+     */
+    boolean isLowStock(Long medicineId);
+    
+    /**
+     * 生成采购建议清单
+     */
+    List<Map<String, Object>> generatePurchaseSuggestion();
 
 }
-

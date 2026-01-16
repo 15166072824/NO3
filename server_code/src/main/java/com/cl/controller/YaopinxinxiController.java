@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
 import java.util.*;
+import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
@@ -379,6 +380,24 @@ public class YaopinxinxiController {
         EntityWrapper<YaopinxinxiEntity> ew = new EntityWrapper<YaopinxinxiEntity>();
         int count = yaopinxinxiService.selectCount(MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, yaopinxinxi), params), params));
         return R.ok().put("data", count);
+    }
+
+    /**
+     * 获取库存低于阈值的药品列表
+     */
+    @RequestMapping("/lowStock")
+    public R getLowStockMedicines() {
+        List<YaopinxinxiEntity> lowStockMedicines = yaopinxinxiService.getLowStockMedicines();
+        return R.ok().put("data", lowStockMedicines);
+    }
+
+    /**
+     * 生成采购建议清单
+     */
+    @RequestMapping("/purchaseSuggestion")
+    public R generatePurchaseSuggestion() {
+        List<Map<String, Object>> suggestions = yaopinxinxiService.generatePurchaseSuggestion();
+        return R.ok().put("data", suggestions);
     }
 
 

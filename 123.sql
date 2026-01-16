@@ -535,6 +535,7 @@ CREATE TABLE `yaopinxinxi`  (
   `youxiaoqi` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '有效期',
   `danjia` double NULL DEFAULT NULL COMMENT '单价',
   `kucun` int(11) NOT NULL COMMENT '库存',
+  `zuidikucun` int(11) NULL DEFAULT 10 COMMENT '最低库存阈值',
   `xinzengshijian` datetime(0) NULL DEFAULT NULL COMMENT '新增时间',
   `beizhu` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '备注',
   PRIMARY KEY (`id`) USING BTREE

@@ -101,23 +101,36 @@
 					</template>
 				</el-table-column>
 				<el-table-column min-width="140"
-					:resizable='true'
-					:sortable='true'
-					align="left"
-					header-align="left"
-					prop="kucun"
-					label="库存">
-					<template #default="scope">
-						{{scope.row.kucun}}
-					</template>
-				</el-table-column>
-				<el-table-column min-width="140"
-					:resizable='true'
-					:sortable='true'
-					align="left"
-					header-align="left"
-					prop="xinzengshijian"
-					label="新增时间">
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="kucun"
+							label="库存">
+							<template #default="scope">
+								<span :class="{ 'warning-text': scope.row.kucun <= scope.row.zuidikucun }">
+									{{scope.row.kucun}}
+								</span>
+							</template>
+						</el-table-column>
+						<el-table-column min-width="140"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="zuidikucun"
+							label="最低库存阈值">
+							<template #default="scope">
+								{{scope.row.zuidikucun}}
+							</template>
+						</el-table-column>
+						<el-table-column min-width="140"
+							:resizable='true'
+							:sortable='true'
+							align="left"
+							header-align="left"
+							prop="xinzengshijian"
+							label="新增时间">
 					<template #default="scope">
 						{{scope.row.xinzengshijian}}
 					</template>
@@ -150,25 +163,29 @@
 							入库
 						</el-button>
 						<el-button class="cross_btn" v-if="btnAuth('yaopinxinxi','出库')" type="success" @click="chukujiluCrossAddOrUpdateHandler(scope.row,'cross','','','','')">
-							<i class="iconfont icon-dingdan3"></i>
-							出库
-						</el-button>
+									<i class="iconfont icon-dingdan3"></i>
+									出库
+								</el-button>
+								<el-button class="warn_btn" v-if="btnAuth('yaopinxinxi','采购建议')" type="warning" @click="showPurchaseSuggestion">
+									<i class="iconfont icon-dingdan3"></i>
+									采购建议
+								</el-button>
 					</template>
 				</el-table-column>
 			</el-table>
 			<el-pagination
-				background
-				:layout="layouts.join(',')"
-				:total="total"
-				:page-size="listQuery.limit"
-                v-model:current-page="listQuery.page"
-				prev-text="上一页"
-				next-text="下一页"
-				:hide-on-single-page="false"
-				:style='{}'
-				:page-sizes="[10, 20, 30, 40, 50, 100]"
-				@size-change="sizeChange"
-				@current-change="currentChange"  />
+					background
+					:layout="layouts.join(',')"
+					:total="total"
+					:page-size="listQuery.limit"
+					v-model:current-page="listQuery.page"
+					prev-text="上一页"
+					next-text="下一页"
+					:hide-on-single-page="false"
+					:style='{}'
+					:page-sizes="[10, 20, 30, 40, 50, 100]"
+					@size-change="sizeChange"
+					@current-change="currentChange"  />
 		</div>
 		<formModel ref="formRef" @formModelChange="formModelChange"></formModel>
 		<!-- 统计图弹窗 -->
@@ -181,10 +198,22 @@
 			</template>
 		</el-dialog>
 		<rukujiluFormModel ref="rukujiluFormModelRef" @formModelChange="formModelChange"></rukujiluFormModel>
-		<chukujiluFormModel ref="chukujiluFormModelRef" @formModelChange="formModelChange"></chukujiluFormModel>
-	</div>
-</template>
-<script setup>
+				<chukujiluFormModel ref="chukujiluFormModelRef" @formModelChange="formModelChange"></chukujiluFormModel>
+				<!-- 采购建议弹窗 -->
+				<el-dialog v-model="purchaseVisible" title="药品采购建议清单" width="70%">
+					<el-table :data="purchaseList" border stripe>
+						<el-table-column prop="yaopinmingcheng" label="药品名称" />
+						<el-table-column prop="guige" label="规格" />
+						<el-table-column prop="currentStock" label="当前库存" />
+						<el-table-column prop="minStock" label="最低库存阈值" />
+						<el-table-column prop="suggestPurchase" label="建议采购量" />
+						<el-table-column prop="danjia" label="单价" />
+						<el-table-column prop="totalPrice" label="总价" />
+					</el-table>
+				</el-dialog>
+			</div>
+		</template>
+		<script setup>
 	import axios from 'axios'
     import moment from "moment"
 	import {
@@ -456,8 +485,8 @@
 		})
     }
 	import chukujiluFormModel from '@/views/chukujilu/formModel'
-	const chukujiluFormModelRef = ref(null)
-    const chukujiluCrossAddOrUpdateHandler = (row,type,crossOptAudit,crossOptPay,statusColumnName,tips,statusColumnValue) => {
+				const chukujiluFormModelRef = ref(null)
+				const chukujiluCrossAddOrUpdateHandler = (row,type,crossOptAudit,crossOptPay,statusColumnName,tips,statusColumnValue) => {
 		if(statusColumnName!=''&&!statusColumnName.startsWith("[")) {
 			var obj = row
 			for (var o in obj){
@@ -472,20 +501,33 @@
 		})
     }
 	//初始化
-	const init = () => {
-		let urlkucun = 'yaopinxinxi/remind/kucun/1'
-		urlkucun+=`?remindend=5`
-        urlkucun+=`&remindstart=0`
-		context.$http({
-			url: urlkucun,
-			method: 'get'
-		}).then(res=>{
-			if(res.data.count>0) {
-				context?.$alert(`库存有${res.data.count}条记录达到预警`)
-			}
-		})
-		getList()
-	}
+	const purchaseVisible = ref(false)
+				const purchaseList = ref([])
+				const showPurchaseSuggestion = () => {
+					context.$http({
+						url: `${tableName}/purchaseSuggestion`,
+						method: 'get'
+					}).then(res=>{
+						purchaseList.value = res.data.data
+						purchaseVisible.value = true
+					})
+				}
+				const init = () => {
+					context.$http({
+						url: `${tableName}/lowStock`,
+						method: 'get'
+					}).then(res=>{
+						if(res.data.data.length>0) {
+							context?.$alert(`库存有${res.data.data.length}条记录低于阈值，请及时处理！`, '库存预警', {
+								confirmButtonText: '查看采购建议',
+								callback: () => {
+									showPurchaseSuggestion()
+								}
+							})
+						}
+					})
+					getList()
+				}
 	init()
 </script>
 <style lang="scss" scoped>
@@ -586,12 +628,17 @@
 							.el-button--success:hover {
 							}
 							// 操作
-							.el-button--warning {
-							}
-							// 操作-悬浮
-							.el-button--warning:hover {
-							}
-						}
+					.el-button--warning {
+					}
+					// 操作-悬浮
+					.el-button--warning:hover {
+					}
+					// 预警文字
+					.warning-text {
+						color: #f56c6c;
+						font-weight: bold;
+					}
+				}
 					}
 				}
 				tr:hover {
