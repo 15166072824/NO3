@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
 import java.util.*;
-import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
 
@@ -30,6 +29,7 @@ import com.cl.entity.view.YaopinxinxiView;
 
 import com.cl.service.YaopinxinxiService;
 import com.cl.service.TokenService;
+import com.cl.service.StockAlertTaskService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -48,6 +48,9 @@ import com.cl.utils.CommonUtil;
 public class YaopinxinxiController {
     @Autowired
     private YaopinxinxiService yaopinxinxiService;
+
+    @Autowired
+    private StockAlertTaskService stockAlertTaskService;
 
 
 
@@ -227,10 +230,36 @@ public class YaopinxinxiController {
 		int count = yaopinxinxiService.selectCount(wrapper);
 		return R.ok().put("count", count);
 	}
-	
 
+    @RequestMapping("/setThreshold")
+    @SysLog("设置药品最低库存阈值")
+    public R setThreshold(@RequestBody Map<String, Object> params, HttpServletRequest request) {
+        Long id = Long.parseLong(params.get("id").toString());
+        Integer threshold = Integer.parseInt(params.get("lowStockThreshold").toString());
 
+        YaopinxinxiEntity medicine = yaopinxinxiService.selectById(id);
+        if (medicine == null) {
+            return R.error("药品不存在");
+        }
 
+        medicine.setLowStockThreshold(threshold);
+        yaopinxinxiService.updateById(medicine);
+        return R.ok("最低库存阈值设置成功");
+    }
+
+    @RequestMapping("/checkStockAlert")
+    @SysLog("手动触发库存预警检查")
+    public R checkStockAlert(HttpServletRequest request) {
+        stockAlertTaskService.checkStockAndAlert();
+        return R.ok("库存预警检查已执行");
+    }
+
+    @RequestMapping("/generatePurchaseSuggestions")
+    @SysLog("手动生成采购建议")
+    public R generatePurchaseSuggestions(HttpServletRequest request) {
+        stockAlertTaskService.generatePurchaseSuggestions();
+        return R.ok("采购建议已生成");
+    }
 
 
     /**
@@ -380,24 +409,6 @@ public class YaopinxinxiController {
         EntityWrapper<YaopinxinxiEntity> ew = new EntityWrapper<YaopinxinxiEntity>();
         int count = yaopinxinxiService.selectCount(MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, yaopinxinxi), params), params));
         return R.ok().put("data", count);
-    }
-
-    /**
-     * 获取库存低于阈值的药品列表
-     */
-    @RequestMapping("/lowStock")
-    public R getLowStockMedicines() {
-        List<YaopinxinxiEntity> lowStockMedicines = yaopinxinxiService.getLowStockMedicines();
-        return R.ok().put("data", lowStockMedicines);
-    }
-
-    /**
-     * 生成采购建议清单
-     */
-    @RequestMapping("/purchaseSuggestion")
-    public R generatePurchaseSuggestion() {
-        List<Map<String, Object>> suggestions = yaopinxinxiService.generatePurchaseSuggestion();
-        return R.ok().put("data", suggestions);
     }
 
 

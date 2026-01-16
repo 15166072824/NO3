@@ -48,23 +48,15 @@
 					</el-col>
 
 					<el-col :span="24">
-							<el-form-item label="库存" prop="kucun">
-								<el-input class="list_inp" v-model.number="form.kucun" placeholder="库存"
-										type="text"
-										:readonly="!isAdd||disabledForm.kucun?true:false" />
-							</el-form-item>
-						</el-col>
+						<el-form-item label="库存" prop="kucun">
+							<el-input class="list_inp" v-model.number="form.kucun" placeholder="库存"
+                                type="text"
+								:readonly="!isAdd||disabledForm.kucun?true:false" />
+						</el-form-item>
+					</el-col>
 
-						<el-col :span="24">
-							<el-form-item label="最低库存阈值" prop="zuidikucun">
-								<el-input class="list_inp" v-model.number="form.zuidikucun" placeholder="最低库存阈值"
-										type="number"
-										:readonly="!isAdd||disabledForm.zuidikucun?true:false" />
-							</el-form-item>
-						</el-col>
-
-						<el-col :span="24">
-							<el-form-item label="新增时间" prop="xinzengshijian">
+					<el-col :span="24">
+						<el-form-item label="新增时间" prop="xinzengshijian">
 							<el-date-picker
 								class="list_date"
 								v-model="form.xinzengshijian"
@@ -126,7 +118,6 @@
         youxiaoqi : false,
         danjia : false,
         kucun : false,
-        zuidikucun : false,
         xinzengshijian : false,
         beizhu : false,
 	})
@@ -149,15 +140,11 @@
 			{ validator: context.$toolUtil.validator.number, trigger: 'blur' },
 		],
 		kucun: [
-				{required: true,message: '请输入',trigger: 'blur'},
-				{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
-			],
-			zuidikucun: [
-				{required: true,message: '请输入',trigger: 'blur'},
-				{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
-			],
-			xinzengshijian: [
-			],
+			{required: true,message: '请输入',trigger: 'blur'}, 
+			{ validator: context.$toolUtil.validator.intNumber, trigger: 'blur' },
+		],
+		xinzengshijian: [
+		],
 		beizhu: [
 		],
 	})
@@ -180,7 +167,6 @@
 			youxiaoqi: '',
 			danjia: '',
 			kucun: '',
-			zuidikucun: '',
 			xinzengshijian: '',
 			beizhu: '',
 		}
@@ -253,16 +239,11 @@
 					continue;
 				}
 				if(x=='kucun'){
-						form.value.kucun = row[x];
-						disabledForm.value.kucun = true;
-						continue;
-					}
-					if(x=='zuidikucun'){
-						form.value.zuidikucun = row[x];
-						disabledForm.value.zuidikucun = true;
-						continue;
-					}
-					if(x=='xinzengshijian'){
+					form.value.kucun = row[x];
+					disabledForm.value.kucun = true;
+					continue;
+				}
+				if(x=='xinzengshijian'){
 					form.value.xinzengshijian = row[x];
 					disabledForm.value.xinzengshijian = true;
 					continue;

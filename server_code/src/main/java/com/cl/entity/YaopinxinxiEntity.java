@@ -90,12 +90,6 @@ public class YaopinxinxiEntity<T> implements Serializable {
 	private Integer kucun;
 	
 	/**
-	 * 最低库存阈值
-	 */
-					
-	private Integer zuidikucun;
-	
-	/**
 	 * 新增时间
 	 */
 				
@@ -106,8 +100,14 @@ public class YaopinxinxiEntity<T> implements Serializable {
 	/**
 	 * 备注
 	 */
-					
+							
 	private String beizhu;
+	
+	/**
+	 * 最低库存阈值
+	 */
+							
+	private Integer lowStockThreshold;
 	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
@@ -200,18 +200,6 @@ public class YaopinxinxiEntity<T> implements Serializable {
 		return kucun;
 	}
 	/**
-	 * 设置：最低库存阈值
-	 */
-	public void setZuidikucun(Integer zuidikucun) {
-		this.zuidikucun = zuidikucun;
-	}
-	/**
-	 * 获取：最低库存阈值
-	 */
-	public Integer getZuidikucun() {
-		return zuidikucun;
-	}
-	/**
 	 * 设置：新增时间
 	 */
 	public void setXinzengshijian(Date xinzengshijian) {
@@ -234,6 +222,18 @@ public class YaopinxinxiEntity<T> implements Serializable {
 	 */
 	public String getBeizhu() {
 		return beizhu;
+	}
+	/**
+	 * 设置：最低库存阈值
+	 */
+	public void setLowStockThreshold(Integer lowStockThreshold) {
+		this.lowStockThreshold = lowStockThreshold;
+	}
+	/**
+	 * 获取：最低库存阈值
+	 */
+	public Integer getLowStockThreshold() {
+		return lowStockThreshold;
 	}
 
 }
